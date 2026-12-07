@@ -28,3 +28,5 @@
 - [x] Stripe-before-trial: remove local trial grant, normalize test account, gate pre-checkout access
 - [x] Home dashboard: replace hardcoded demo data with real company-scoped queries + empty states
 - [x] Verify: no free local trial, $49 checkout reachable, zeros for new company, tenant isolation, type/build checks
+- [ ] Settlement correction (owner-approved Nov 26): itemized exact-decimal model, status workflow, payments, audit, reporting/exports, tests; isolated DB first; no historical changes; blocked on credit-budget approval (>20 credits)
+- [ ] Read-only historical settlement discrepancy inventory + reconciliation proposal (separate approval)
