@@ -1,5 +1,13 @@
 # Roadmap
 
+- [x] Dec 8 scoped repair: 17 explicit company dashboard filters; regression covers multi-company caller and zero records; 19 existing billing/AI tests plus 1 dashboard test pass; signed-in owner Home reads back without errors
+- [x] Dec 8 release verification: production ce61981 (Oct 17); RC baseline 9e63c3a; eight local/live desktop/mobile auth checks pass; Small Fleet owner is server-verified super admin, left unchanged
+- [ ] Dec 8 release gate: unpaid AI guard and onboarding source not deployed; separate production release approval required
+- [ ] Dec 8 settlement/IFTA mutation tests: no isolated draft/database exists; settlement budget approval still absent; preserve two settlements and all historical rows
+- [ ] Dec 8 outage correlation: supplied 29 timeouts/2 HTTP502/1 HTTP503 have no matching returned server telemetry; Director timestamp/request receipts needed
+- [ ] Dec 8 native verification: existing Rork access, build receipts, devices and included time not supplied; iOS/Android BLOCKED
+- [x] Dec 8 durable launch review evidence: launch-review-dec8-2026.md; external Director task not addressable by available task tool
+
 - [x] Oct 23 chat safety: POST /api/chat checks caller-company read-only and ai_assistant entitlement before message/context/AI work; 402/403 denials, fail-closed lookup errors, verified super-admin exemption; focused mock tests
 
 - [x] Oct 23 company INSERT safety: replace owner client INSERT policy with super-admin-only, normalize nonprivileged INSERT defaults to pre-checkout, require Stripe subscription plus future trial end in DB/server response; no customer rows changed

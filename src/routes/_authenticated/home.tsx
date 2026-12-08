@@ -14,6 +14,16 @@ import { cn } from "@/lib/utils";
 import type { LucideIcon } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/home")({
+  head: () => ({
+    meta: [
+      { title: "Fleet dashboard | Navaroad FleetOS" },
+      { name: "description", content: "Your company’s fleet activity and financial overview in Navaroad FleetOS." },
+      { property: "og:title", content: "Fleet dashboard | Navaroad FleetOS" },
+      { property: "og:description", content: "Your company’s fleet activity and financial overview in Navaroad FleetOS." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: HomeDashboard,
 });
 

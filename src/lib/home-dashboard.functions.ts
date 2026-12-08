@@ -42,7 +42,7 @@ function startOfDay(d: Date): string {
 
 /**
  * Real company-scoped metrics for the Home dashboard. Every query runs as the
- * signed-in user under RLS, so only the caller's own company data is read.
+ * signed-in user under RLS plus explicit company filters, even when a caller belongs to multiple companies.
  * A brand-new company gets truthful zeros — never demo numbers.
  */
 export const getHomeDashboard = createServerFn({ method: "GET" })
@@ -92,27 +92,27 @@ export const getHomeDashboard = createServerFn({ method: "GET" })
       alertsFeedRes,
     ] = await Promise.all([
       supabase.rpc("company_truck_units", { _company: companyId }),
-      supabase.from("duty_status_logs").select("user_id").is("ended_at", null),
-      supabase.from("loads").select("id", { count: "exact", head: true }).eq("status", "in_transit"),
-      supabase.from("loads").select("id", { count: "exact", head: true }).gte("delivered_at", todayStart),
+      supabase.from("duty_status_logs").select("user_id").eq("company_id", companyId).is("ended_at", null),
+      supabase.from("loads").select("id", { count: "exact", head: true }).eq("company_id", companyId).eq("status", "in_transit"),
+      supabase.from("loads").select("id", { count: "exact", head: true }).eq("company_id", companyId).gte("delivered_at", todayStart),
       supabase.from("alerts").select("id", { count: "exact", head: true }).eq("active", true),
-      supabase.from("maintenance_tasks").select("id", { count: "exact", head: true }).eq("status", "Open"),
-      supabase.from("settlements").select("gross_revenue_usd, miles").eq("settlement_date", todayDate),
-      supabase.from("expenses").select("amount_usd").eq("expense_date", todayDate),
-      supabase.from("fuel_purchases").select("total_cost_usd").eq("purchase_date", todayDate),
-      supabase.from("settlements").select("gross_revenue_usd").gte("settlement_date", thirtyDaysAgo),
-      supabase.from("settlements").select("gross_revenue_usd").neq("status", "paid"),
-      supabase.from("settlements").select("settlement_date, gross_revenue_usd").gte("settlement_date", sevenDaysAgoDate),
-      supabase.from("expenses").select("expense_date, amount_usd").gte("expense_date", sevenDaysAgoDate),
-      supabase.from("fuel_purchases").select("purchase_date, total_cost_usd").gte("purchase_date", sevenDaysAgoDate),
-      supabase.from("trip_logs").select("route_date, completed_at, distance_mi").gte("completed_at", startOfDay(sevenDaysAgo)),
-      supabase.from("loads").select("id, bol_number, shipper_name, consignee_name, status, rate_usd")
+      supabase.from("maintenance_tasks").select("id", { count: "exact", head: true }).eq("company_id", companyId).eq("status", "Open"),
+      supabase.from("settlements").select("gross_revenue_usd, miles").eq("company_id", companyId).eq("settlement_date", todayDate),
+      supabase.from("expenses").select("amount_usd").eq("company_id", companyId).eq("expense_date", todayDate),
+      supabase.from("fuel_purchases").select("total_cost_usd").eq("company_id", companyId).eq("purchase_date", todayDate),
+      supabase.from("settlements").select("gross_revenue_usd").eq("company_id", companyId).gte("settlement_date", thirtyDaysAgo),
+      supabase.from("settlements").select("gross_revenue_usd").eq("company_id", companyId).neq("status", "paid"),
+      supabase.from("settlements").select("settlement_date, gross_revenue_usd").eq("company_id", companyId).gte("settlement_date", sevenDaysAgoDate),
+      supabase.from("expenses").select("expense_date, amount_usd").eq("company_id", companyId).gte("expense_date", sevenDaysAgoDate),
+      supabase.from("fuel_purchases").select("purchase_date, total_cost_usd").eq("company_id", companyId).gte("purchase_date", sevenDaysAgoDate),
+      supabase.from("trip_logs").select("route_date, completed_at, distance_mi").eq("company_id", companyId).gte("completed_at", startOfDay(sevenDaysAgo)),
+      supabase.from("loads").select("id, bol_number, shipper_name, consignee_name, status, rate_usd").eq("company_id", companyId)
         .order("created_at", { ascending: false }).limit(3),
-      supabase.from("settlements").select("id, payer, customer, gross_revenue_usd, status, settlement_date")
+      supabase.from("settlements").select("id, payer, customer, gross_revenue_usd, status, settlement_date").eq("company_id", companyId)
         .order("settlement_date", { ascending: false }).limit(3),
-      supabase.from("maintenance_records").select("id, vehicle_unit, service_type, service_date")
+      supabase.from("maintenance_records").select("id, vehicle_unit, service_type, service_date").eq("company_id", companyId)
         .order("service_date", { ascending: false }).limit(3),
-      supabase.from("trip_logs").select("id, origin, destination, completed_at")
+      supabase.from("trip_logs").select("id, origin, destination, completed_at").eq("company_id", companyId)
         .order("completed_at", { ascending: false }).limit(5),
       supabase.from("alerts").select("message, severity, created_at")
         .eq("active", true).order("created_at", { ascending: false }).limit(5),
